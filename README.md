@@ -41,7 +41,7 @@ The homepage is one walk through an underwater lab, drawn on a single canvas. `s
 
 ## Deploy
 
-Cloudflare Workers static assets, serving `dist/`. The site now has a build step: set the build command to `npm run build` and keep the deploy command as `npx wrangler deploy`.
+Cloudflare Workers static assets, serving `dist/`. `wrangler.jsonc` sets `build.command` to `npm run build`, so `npx wrangler deploy` builds the site before uploading it. The Cloudflare build command can stay empty.
 
 ## Where to change things
 
