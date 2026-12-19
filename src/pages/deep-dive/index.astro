@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import NextRoom from '../../components/NextRoom.astro';
+const posts = (await getCollection('deepDive', (p) => import.meta.env.DEV || !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date || a.data.order - b.data.order);
+---
+<Base title="The Deep Dive | AUV VIT Pune" description="The AUV VIT Pune blog, where we write up the things we've tried and what we measured." tone="chart">
+  <section class="chart" data-tone="chart">
+    <div class="plot" aria-hidden="true"></div>
+    <div class="wrap">
+      <h1 class="display">The Deep Dive</h1>
+      <p class="lead">Our blog. We write up the things we've tried, what we measured, and what we'd change next time.</p>
+      <ul>
+        {posts.map((p) => (
+          <li data-reveal><a href={`/deep-dive/${p.id}/`}>
+            <div class:list={['img', p.data.image.includes('front-drag') && 'light']}><img src={p.data.image} alt="" loading="lazy" /></div>
+            <div class="txt"><h2>{p.data.title}</h2><p class="soft">{p.data.summary}</p><p class="small soft">{p.data.topic}, {p.data.minutes} minute read</p></div>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <NextRoom tone="chart" />
+</Base>
+<style>
+  section { position: relative; padding-top: clamp(130px, 15vw, 210px); padding-bottom: var(--band); overflow: clip; }
+  .plot { position: absolute; top: 0; left: 0; width: max(1400px, 100%); aspect-ratio: 14 / 11; background: url(/data/chart.svg) center / cover; opacity: 0.75; mask: linear-gradient(#000 10%, transparent 52%); }
+  .wrap { position: relative; }
+  .lead { margin-top: 24px; }
+  ul { margin-top: clamp(64px, 9vw, 130px); }
+  li a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: center; padding: clamp(24px, 3vw, 40px) 0; border-top: 1px solid var(--line-light); text-decoration: none; }
+  .img { aspect-ratio: 16 / 10; overflow: clip; background: #01141f; }
+  .img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease); }
+  .img.light { background: #cde6ef; } .img.light img { object-fit: contain; padding: 10%; }
+  .img { clip-path: inset(0); transition: clip-path 1s cubic-bezier(0.4, 0, 0.2, 1); } .wait .img { clip-path: inset(0 100% 0 0); } .txt { transition: opacity 0.6s 0.25s, translate 0.7s var(--ease) 0.25s; } .wait .txt { opacity: 0; translate: 0 18px; }
+  a:hover .img img { transform: scale(1.04); }
+  h2 { font-size: clamp(25px, 3vw, 46px); line-height: 1.05; transition: color 0.2s; }
+  a:hover h2 { color: var(--signal-ink); }
+  .txt p { margin-top: 14px; max-width: 36em; } .txt .small { margin-top: 10px; }
+  @media (max-width: 720px) { li a { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script>
+  import '../../scripts/reveal';
+</script>

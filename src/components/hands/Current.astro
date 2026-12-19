@@ -1,0 +1,30 @@
+---
+/* Turn the river up and see which vehicle can hold its position. Limits are the calculated ones quoted in the article. */
+const boats = [{ n: 'Open frame', v: 0.96 }, { n: 'isonavi-1', v: 2.69 }];
+---
+<figure class="current" data-current>
+  <figcaption>Try it: how fast can the river get?</figcaption>
+  <div class="river" aria-hidden="true">
+    <i class="flow"></i><i class="flow two"></i>
+    <div class="lane" data-limit={boats[0].v}><svg viewBox="0 0 120 64" width="120" height="64"><g fill="none" stroke="#eaf5f8" stroke-width="4" stroke-linejoin="round"><path d="M8 8h104v48H8zM8 32h104M36 8v48M84 8v48" /></g><circle cx="22" cy="20" r="7" fill="#ff8a1f" /><circle cx="22" cy="44" r="7" fill="#ff8a1f" /></svg><b>{boats[0].n}</b></div>
+    <div class="lane" data-limit={boats[1].v}><img src="/assets/side-auv.webp" alt="" width="150" loading="lazy" /><b>{boats[1].n}</b></div>
+  </div>
+  <label><span>Speed of the river: <output>0.5</output> m/s</span><input type="range" min="0" max="3" step="0.05" value="0.5" aria-label="Speed of the river in metres per second" /></label>
+  <p class="say" aria-live="polite"></p>
+</figure>
+<style>
+  .current { margin: 2.4em 0; padding: 26px 28px; background: var(--tint); border: 1px solid #b7d0dc; font-size: 16px; line-height: 1.45; } .current:not(.on) { display: none; }
+  figcaption { font-weight: 600; margin-bottom: 16px; }
+  .river { position: relative; height: 230px; overflow: clip; background: linear-gradient(#0f5f80, #063a55); display: grid; grid-template-rows: 1fr 1fr; align-items: center; }
+  .lane { position: relative; z-index: 1; justify-self: center; display: flex; align-items: center; gap: 14px; color: #f0f9fc; translate: calc(var(--d, 0) * 1px) 0; } .lane :is(svg, img) { width: clamp(84px, 16vw, 130px); height: auto; rotate: calc(var(--d, 0) * 0.06deg); } .lane b { position: absolute; top: 100%; left: 50%; translate: -50% 2px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .flow { position: absolute; inset: -20% -600px -20% 0; background-image: radial-gradient(ellipse 46px 1px at 60px 18px, rgb(220 245 255 / 0.55), transparent), radial-gradient(ellipse 60px 1px at 230px 74px, rgb(220 245 255 / 0.35), transparent), radial-gradient(ellipse 38px 1px at 400px 120px, rgb(220 245 255 / 0.5), transparent); background-size: 480px 150px; translate: calc(var(--f, 0) * 1px) 0; } .flow.two { top: 24px; opacity: 0.6; translate: calc(var(--g, 0) * 1px) 0; }
+  label { display: grid; gap: 10px; margin-top: 18px; font-weight: 500; } output { font-weight: 700; font-variant-numeric: tabular-nums; } input { width: 100%; } .say { margin: 12px 0 0 !important; min-height: 3em; }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-current]').forEach((f) => {
+    const r = f.querySelector('input')!, out = f.querySelector('output')!, say = f.querySelector('.say')!, lanes = [...f.querySelectorAll<HTMLElement>('.lane')], d = lanes.map(() => 0), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let a = 0, b = 0, last = 0, on = false; f.classList.add('on');
+    const set = () => { const v = +r.value; out.textContent = v.toFixed(2); r.setAttribute('aria-valuetext', `${v.toFixed(2)} metres per second`); say.textContent = v > 2.69 ? 'Too fast for both. isonavi-1 would be carried away as well.' : v > 0.96 ? `The open frame is carried away. isonavi-1 can still stay where it is${v >= 2.35 && v <= 2.45 ? ', and this is the flood speed we designed it for' : ''}.` : 'Both vehicles can stay where they are.'; }; r.addEventListener('input', set); set();
+    const frame = (t: number) => { if (!on) return; const dt = Math.min((t - last) / 1000, 0.05), v = +r.value; last = t; const w = f.querySelector<HTMLElement>('.river')!.clientWidth; if (!calm) { a = (a - v * 130 * dt) % 480; b = (b - v * 90 * dt) % 480; } f.style.setProperty('--f', a.toFixed(1)); f.style.setProperty('--g', b.toFixed(1)); lanes.forEach((l, i) => { const over = v - +l.dataset.limit!; const to = over > 0 ? -w * 0.75 : 0; d[i] += over > 0 ? Math.max(to - d[i], -(40 + over * 160) * dt) : (to - d[i]) * Math.min(1, dt * 2.2); if (calm) d[i] = to; l.style.setProperty('--d', (d[i] + (calm ? 0 : Math.sin(t / 700 + i * 2) * 1.5 * v)).toFixed(1)); }); requestAnimationFrame(frame); };
+    new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) { last = performance.now(); requestAnimationFrame(frame); } }).observe(f);
+  });
+</script>

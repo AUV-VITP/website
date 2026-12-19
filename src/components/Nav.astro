@@ -1,0 +1,80 @@
+---
+interface Props { tone: 'sonar' | 'chart' | 'print' }
+const { tone } = Astro.props;
+const links = [
+  ['Quick tour', '/tour/'],
+  ['Projects', '/projects/'],
+  ['Team', '/team/'],
+  ['The Deep Dive', '/deep-dive/'],
+  ['Simulation', '/simulation/'],
+  ['Build log', '/log/'],
+  ['Fly a mission', '/#mission'],
+];
+const here = Astro.url.pathname;
+---
+<header class="nav" data-nav data-nav-tone={tone}>
+  <div class="bar">
+    <a class="mark" href="/" aria-label="AUV VIT Pune, home">
+      <span class="word" aria-hidden="true"></span>
+      <span class="place">VIT Pune</span>
+    </a>
+    <nav aria-label="Primary" id="menu">
+      {links.map(([t, h]) => <a href={h} aria-current={here.startsWith(h) ? 'page' : undefined}>{t}</a>)}
+      <a class="join" href="/#join">Join us</a>
+    </nav>
+    <button class="sound" type="button" data-sound aria-pressed="false" aria-label="Underwater sound"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5v5h3.2L11 17.5v-13L6.2 8.5z" /><path class="w" d="M14 8.4a3.8 3.8 0 0 1 0 5.2M16.6 6a7.2 7.2 0 0 1 0 10" /><path class="x" d="m14.6 8.8 4.4 4.4M19 8.8l-4.4 4.4" /></svg></button>
+    <button class="toggle" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span></button>
+  </div>
+</header>
+
+<style>
+  .nav {
+    --fg: var(--foam); --bg: transparent;
+    position: fixed; inset: 0 0 auto; z-index: 50; color: var(--fg);
+    transition: transform 0.5s var(--ease), color 0.3s, background-color 0.3s;
+  }
+  .nav[data-nav-tone='chart'] { --fg: var(--ink); }
+  .nav.is-down:not(.is-open) { background: color-mix(in srgb, var(--abyss) 94%, transparent); }
+  .nav.is-down[data-nav-tone='chart']:not(.is-open) { background: color-mix(in srgb, var(--paper) 96%, transparent); }
+  .nav.is-down[data-nav-tone='print']:not(.is-open) { background: var(--print); }
+  .nav.is-away:not(:focus-within) { transform: translateY(-100%); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 76px; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+  .mark { display: flex; align-items: center; gap: 14px; text-decoration: none; min-height: 44px; }
+  .word { width: 106px; height: 22px; background: url(/assets/wordmark-light.webp) center / contain no-repeat; }
+  [data-nav-tone='chart']:not(.is-open) .word { background-image: url(/assets/wordmark-dark.webp); }
+  .place { font-size: 15px; font-weight: 500; padding-left: 14px; border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent); line-height: 1.2; }
+  nav { display: flex; align-items: center; gap: clamp(15px, 1.7vw, 28px); margin-left: auto; font-size: 15.5px; white-space: nowrap; font-weight: 500; }
+  nav a { text-decoration: none; padding-block: 10px; position: relative; }
+  nav a:not(.join)::after { content: ''; position: absolute; inset: auto 0 6px; height: 1.5px; background: var(--signal); transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease); }
+  nav a:not(.join):is(:hover, [aria-current])::after { transform: scaleX(1); }
+  .join { border: 1px solid color-mix(in srgb, currentColor 40%, transparent); padding: 8px 18px; border-radius: 99px; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
+  .join:hover { background: var(--signal); border-color: var(--signal); color: #1d0e00; }
+  .toggle { display: none; min-height: 44px; padding: 0 18px; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 99px; font-weight: 500; font-size: 15.5px; position: relative; z-index: 2; }
+  .mark { position: relative; z-index: 2; }
+  .sound { display: flex; align-items: center; justify-content: center; gap: 3px; width: 44px; height: 44px; margin-left: -12px; position: relative; z-index: 2; border-radius: 50%; }
+  .sound svg { transition: scale 0.25s var(--ease); } .sound:hover { color: var(--signal); } .sound:active svg { scale: 0.9; } .sound:not([aria-pressed='true']) .w, .sound[aria-pressed='true'] .x { display: none; }
+
+  @media (max-width: 1140px) {
+    .bar { height: 68px; gap: 8px; } .sound { margin-left: auto; }
+    .toggle { display: block; }
+    nav { position: fixed; inset: 0; height: 100dvh; background: var(--abyss); color: var(--foam); flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 80px var(--gutter) 40px; font-size: clamp(26px, min(8vw, 6svh), 42px); font-stretch: 120%; font-weight: 600; letter-spacing: -0.03em; visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0.25s; }
+    .nav.is-open { --fg: var(--foam); transform: none; }
+    .nav.is-open nav { visibility: visible; opacity: 1; }
+    .join { margin-top: 20px; font-size: 18px; letter-spacing: 0; padding: 12px 24px; background: var(--signal); color: #1d0e00; }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]')!;
+  const btn = nav.querySelector<HTMLButtonElement>('.toggle')!;
+  const set = (open: boolean) => {
+    nav.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.firstElementChild!.textContent = open ? 'Close' : 'Menu';
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  };
+  btn.addEventListener('click', () => set(!nav.classList.contains('is-open')));
+  nav.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => set(false)));
+  addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
+  matchMedia('(min-width: 1141px)').addEventListener('change', () => set(false));
+</script>

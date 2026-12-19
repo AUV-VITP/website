@@ -1,0 +1,53 @@
+---
+title: Why simulated sonar didn't help our detector
+summary: We trained an object detector on images from our own sonar simulator. It worked on simulated images and failed almost completely on real ones.
+topic: Perception
+author: AUV VIT Pune
+date: 2026-12-19
+minutes: 4
+image: /assets/sonar-wide.webp
+alt: A simulated sonar image of the riverbed, bright returns in orange with dark acoustic shadows behind solid objects
+order: 1
+---
+import Bars from '../../components/Bars.astro';
+import Swap from '../../components/hands/Swap.astro';
+
+isonavi-1 is meant to help find vehicles that have been swept into a river during a flood. The obvious way to do that is to train a detector on sonar images of sunken buses and cars. As far as we know, nobody has published a dataset like that.
+
+We had already written a sonar simulator to test the vehicle's autonomy. It calculates how much sound returns from each patch of riverbed, adds the speckle you get in real sonar, and produces shadows behind solid objects. Since the images looked realistic, we tried using them as training data.
+
+## Testing each model on its own kind of image
+
+We trained one detector on real images from a public marine debris dataset, recorded with an ARIS imaging sonar. We trained a second one on images from our simulator. Each was then tested on new images of the same kind it had been trained on.
+
+<Bars title="Detection score on images like the ones it trained on" unit="%" max={100} rows={[['Trained and tested on real sonar', 99.0, 'ours'], ['Trained and tested on simulated sonar', 84.6]]} />
+
+The score is mAP at 0.5 overlap. A score of 100% would mean it found every object and drew the box in the right place. Both results were good enough to carry on.
+
+## Swapping the test images
+
+Next we gave each model the other kind of image.
+
+<Bars title="Detection score on the other kind of image" unit="%" max={100} rows={[['Trained on real, tested on simulated', 0.8], ['Trained on simulated, tested on real', 0.4]]} />
+
+<Swap />
+
+Both scores fell below 1%. Whatever the simulator-trained model had learned, almost none of it applied to real sonar.
+
+## Using the simulator for pretraining
+
+Simulated images can still be useful as a starting point. You train on them first and then fine-tune on a small number of real images, which should reduce how many real ones you need. We compared that with starting from a model trained on ordinary photographs, which is what most people do.
+
+<Bars title="Score after fine-tuning on a few real sonar images" unit="%" max={100} rows={[['40 real images, starting from photographs', 56.4, 'ours'], ['40 real images, starting from our simulator', 45.8], ['320 real images, starting from photographs', 96.4, 'ours'], ['320 real images, starting from our simulator', 91.8], ['640 real images, starting from photographs', 97.5, 'ours'], ['640 real images, starting from our simulator', 97.9]]} />
+
+Starting from photographs was better until we had 640 real images, and at that point the two were about equal. We think the cause is negative transfer. Our simulator only covers a narrow range of scenes, so the model picks up habits from those scenes that it later has to unlearn.
+
+## What isonavi-1 does now
+
+We stopped trying to recognise specific objects. The vehicle builds a map of the riverbed as it moves and flags anything that sticks up from it, which doesn't need training data.
+
+In all five simulated missions it found both sunken vehicles, with an average position error of 1.8 metres. It also has clear weaknesses. It raises about ten false contacts per hectare, so a person has to go through the list, and it missed a collapsed bridge deck in two of the five runs because a slab lying flat hardly rises above the bed.
+
+We still use the simulator all the time for testing missions and comparing vehicle designs. We just don't use it to train detectors any more.
+
+*The code and training logs are in [the isonavi repository](https://github.com/AUV-VITP/isonavi).*

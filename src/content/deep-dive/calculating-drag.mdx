@@ -1,0 +1,43 @@
+---
+title: What we learned from calculating the drag on isonavi-1
+summary: Once the CAD was finished we worked out the drag part by part. Nearly all of it comes from the thruster ducts.
+topic: Mechanical
+author: AUV VIT Pune
+date: 2026-12-19
+minutes: 3
+image: /assets/front-drag.webp
+alt: isonavi-1 seen from the front, with its eight thruster ducts in orange
+order: 3
+---
+import Bars from '../../components/Bars.astro';
+import Current from '../../components/hands/Current.astro';
+
+The river we designed isonavi-1 for flows at about 2.4 metres per second in a flood. To inspect a bridge foundation, the vehicle has to stay in one place while all that water goes past.
+
+A lot of small underwater vehicles are open frames with thrusters and tubes attached. They're easier to build and they work well in calm water. We calculated that a typical one could hold its position in a current of up to 0.96 metres per second, so at our site it would be carried away.
+
+## Why we chose a streamlined hull
+
+isonavi-1 has a smooth hull, 1,074 mm long and 180 mm across. This reduces the drag along its length by roughly four times compared with the open frame. It also has larger thrusters on longer arms.
+
+The downside is that a smooth hull tends to turn sideways when it isn't pointing straight into the flow. We added fixed fins at the back to prevent this, and the mission planner keeps the nose facing the current.
+
+## Calculating the drag
+
+Early on we used an estimate for the drag. When the CAD was finished, we could calculate it from the actual shape of each part.
+
+<Bars title="Where the drag comes from, moving nose first" unit="%" max={100} rows={[['Hull', 3], ['Eight thruster ducts', 93, 'ours'], ['Everything else', 4]]} />
+
+We didn't expect the hull to be such a small part of it. Making the hull even smoother would change almost nothing, while a better duct shape could make a real difference.
+
+## Does the design still work?
+
+The total drag was higher than our estimate, so the strongest current isonavi-1 can hold position in dropped from 2.93 to 2.69 metres per second. That's still about 12% more than it needs.
+
+<Bars title="Strongest current each vehicle can hold position in" unit=" m/s" max={2.93} rows={[['Open frame', 0.96], ['The river in flood', 2.4], ['isonavi-1, from CAD', 2.69, 'ours']]} />
+
+<Current />
+
+12% isn't a lot, and the number comes from formulas, so we'd like to check it in a tow tank. In the meantime, the thruster ducts are the first thing we plan to improve.
+
+*The drag calculation is in [the CAD folder of the isonavi repository](https://github.com/AUV-VITP/isonavi/tree/main/cad).*

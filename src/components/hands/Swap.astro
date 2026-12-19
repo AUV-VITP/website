@@ -1,0 +1,22 @@
+---
+/* Pick what a detector learned from and what it is tested on. The four scores are the ones in the article. */
+---
+<figure class="swap" data-swap>
+  <figcaption>Try it: choose the images</figcaption>
+  <div class="pick">
+    {[['train', 'Trained on'], ['test', 'Tested on']].map(([k, t]) => <fieldset><legend>{t}</legend>{[['real', 'Real sonar'], ['sim', 'Simulated sonar']].map(([v, n]) => <label><input type="radio" name={k} value={v} checked={v === 'real'} /><span>{n}</span></label>)}</fieldset>)}
+  </div>
+  <p class="score" aria-live="polite"><b>99.0%</b><span>of a perfect score</span></p>
+  <i class="bar" aria-hidden="true"><i></i></i>
+</figure>
+<style>
+  .swap { margin: 2.4em 0; padding: 26px 28px 30px; background: var(--tint); border: 1px solid #b7d0dc; font-size: 16px; } .swap:not(.on) { display: none; }
+  figcaption { font-weight: 600; margin-bottom: 16px; } .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; } fieldset { border: 0; margin: 0; padding: 0; } legend { padding: 0; margin-bottom: 8px; }
+  label { display: block; } input { position: absolute; opacity: 0; } label span { display: flex; align-items: center; min-height: 46px; padding: 4px 16px; border: 1px solid #8fb2c4; border-bottom-width: 0; cursor: pointer; line-height: 1.25; transition: background-color 0.2s; } label:last-child span { border-bottom-width: 1px; } label:hover span { background: #d2e6ee; } input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; } input:focus-visible + span { outline: 2px solid var(--signal-ink); outline-offset: 3px; }
+  .score { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 24px 0 0 !important; } b { font-size: clamp(46px, 7vw, 74px); font-stretch: 125%; font-weight: 600; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; } .score.low b { color: var(--signal-ink); }
+  .bar { display: block; height: 14px; margin-top: 16px; background: rgb(6 38 63 / 0.12); } .bar i { display: block; height: 100%; width: calc(var(--s, 99) * 1%); min-width: 4px; background: var(--signal); transition: width 0.7s var(--ease); }
+</style>
+<script>
+  const SCORE: Record<string, number> = { 'real-real': 99.0, 'real-sim': 0.8, 'sim-real': 0.4, 'sim-sim': 84.6 };
+  document.querySelectorAll<HTMLElement>('[data-swap]').forEach((f) => { const b = f.querySelector('b')!; f.classList.add('on'); const set = () => { const g = (n: string) => f.querySelector<HTMLInputElement>(`[name=${n}]:checked`)!.value, v = SCORE[`${g('train')}-${g('test')}`]; b.textContent = `${v.toFixed(1)}%`; f.querySelector('.score')!.classList.toggle('low', v < 5); f.style.setProperty('--s', String(v)); }; f.addEventListener('change', set); set(); });
+</script>

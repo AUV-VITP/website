@@ -1,0 +1,120 @@
+---
+import Bay from './Bay.astro';
+const auv = [
+  { part: 'acoustic_window', side: 'r', modes: 'whole', title: 'Acoustic window', text: 'Lets the sonar listen through the nose' },
+  { part: 'thruster_h_1m1', side: 'r', modes: 'whole', title: 'Four angled thrusters', text: 'Move it in any direction without turning' },
+  { part: 'thruster_v_11', side: 'r', modes: 'whole', title: 'Four vertical thrusters', text: 'Keep a steady height above the riverbed' },
+  { part: 'antenna_mast', side: 'l', modes: 'whole', title: 'Antenna mast', text: 'GPS, satellite link and strobe once it surfaces' },
+  { part: 'fin_90', side: 'l', modes: 'whole', title: 'Fixed fins', text: 'Keep the hull pointing straight in a current' },
+  { part: 'doppler_velocity_log', side: 'l', modes: 'whole', title: 'Doppler velocity log', text: 'Measures speed over the riverbed with four beams' },
+  { part: 'sonar_head', side: 'r', modes: 'inside apart', title: 'Forward-looking sonar', text: 'A 130 degree fan of sound' },
+  { part: 'battery', side: 'r', modes: 'inside apart', title: 'Battery, 7.2 kg', text: 'From 17.8 hours in slack water to 1.2 in full current' },
+  { part: 'trim_ballast', side: 'r', modes: 'inside', title: 'Trim ballast, 3.2 kg', text: 'Placed by solver so the hull floats level' },
+  { part: 'electronics', side: 'l', modes: 'inside apart', title: 'Electronics stack', text: 'RISC-V flight computer, interface and power boards' },
+  { part: 'esc_bank', side: 'l', modes: 'inside', title: 'Speed controllers', text: 'One for each of the eight thrusters' },
+  { part: 'aft_closure', side: 'l', modes: 'inside apart', title: 'Aft closure', text: 'Every cable crosses the pressure hull here' },
+  { part: 'drop_weight', side: 'l', modes: 'apart', title: 'Drop weight', text: 'Released in an emergency so the vehicle floats up' },
+  { part: 'ring_frame_0_0', side: 'r', modes: 'apart', title: 'Ring frames', text: 'Raise the collapse depth more than seven times' },
+] as const;
+const rov = [
+  { part: 'top plate', side: 'l', modes: 'apart', title: 'Frame plates', text: 'Two cut plates carry everything' },
+  { part: 'hull', side: 'l', modes: 'whole apart', title: 'Acrylic hull', text: '110 mm tube, good for about 15 times its design load' },
+  { part: 'thruster -1 1', side: 'l', modes: 'whole apart', title: 'Six thrusters', text: 'Four angled, two vertical' },
+  { part: 'camera mount', side: 'r', modes: 'whole apart', title: 'Camera', text: 'Finds gates, walls and coloured targets' },
+  { part: 'lamp 1', side: 'r', modes: 'whole', title: 'Lamps', text: 'Mounted 18 cm from the lens to cut glare from silt' },
+  { part: 'gripper', side: 'r', modes: 'whole apart', title: 'Gripper', text: 'Crank and slider jaw' },
+] as const;
+const hold = [
+  { name: 'Typical open-frame vehicle', v: 0.96, cls: '' },
+  { name: 'Flood current at the site', v: 2.4, cls: 'river' },
+  { name: 'isonavi-1', v: 2.69, cls: 'ours' },
+];
+const views = { auv: [['side', 'Side', '1,126 mm overall'], ['top', 'Top', '794 mm across the thrusters'], ['front', 'Front', '']], rov: [['side', 'Side', ''], ['top', 'Top', ''], ['front', 'Front', '']] } as const;
+const bars = {
+  auv: { title: 'Strongest current each vehicle can hold position in', note: 'The flood figure is the current we design for. Drag is calculated from the CAD model and still has to be checked in a tow tank.', max: 2.69, unit: ' m/s', rows: hold.map((h) => [h.name, h.v, h.cls]) },
+  rov: { title: 'Average bumps per run through a murky course', note: 'Averaged over 20 simulated runs in each mode.', max: 8.55, unit: '', rows: [['Pilot alone', 8.55, ''], ['Pilot with depth and heading hold', 5.85, ''], ['Pilot and camera sharing control', 0.45, 'ours']] },
+};
+const sheets = [
+  { id: 'auv', name: 'isonavi-1', about: 'An autonomous vehicle for searching flooded rivers and checking bridge foundations. It uses sonar because the water is usually too muddy for a camera.', label: 'Interactive 3D model of isonavi-1, an orange torpedo-shaped vehicle with eight thrusters on arms. Drag or use arrow keys to turn it.', modes: [['print', 'Blueprint'], ['whole', 'Solid'], ['inside', 'See inside'], ['apart', 'Pull apart']], tags: auv,
+    block: [['Hull', '1,074 × 180 mm'], ['Weight', '28.0 kg'], ['Design depth', '50 m'], ['Thrusters', '8'], ['Parts cost', '₹38.3 lakh'], ['Status', 'Tested in simulation']],
+    links: [['Code and CAD on GitHub', 'https://github.com/AUV-VITP/isonavi'], ['Simulation results', '/simulation/'], ['Two-page brief (PDF)', '/assets/isonavi-brief.pdf'], ['Full report (PDF)', 'https://raw.githubusercontent.com/AUV-VITP/isonavi/main/docs/isonavi_report.pdf']] },
+  { id: 'rov', name: 'isonavi-rov', about: 'A tethered vehicle with a camera and a gripper. It holds its own depth and heading, so the pilot only has to think about steering.', label: 'Interactive 3D model of isonavi-rov, a box-framed vehicle with six thrusters, a camera and a gripper. Drag or use arrow keys to turn it.', modes: [['print', 'Blueprint'], ['whole', 'Solid'], ['apart', 'Pull apart']], tags: rov,
+    block: [['Size', '600 × 400 × 300 mm'], ['Weight', 'Under 20 kg'], ['Tether', '50 m, 48 V'], ['Thrusters', '6'], ['Cost', '₹1.65 lakh'], ['Status', 'Tested in simulation']],
+    links: [['Code and CAD on GitHub', 'https://github.com/AUV-VITP/isonavi-rov']] },
+] as const;
+---
+<section class="print office" id="projects" data-tone="print" aria-labelledby="v-title">
+  <div class="wrap head">
+    <h1 id="v-title">The two vehicles we're working on</h1>
+    <p class="lead soft">Both are fully designed and have been tested in simulation. We haven't put either of them in the water yet, and building the ROV is our next job.</p>
+  </div>
+
+  {sheets.map((s) => (
+    <article class="wrap" aria-labelledby={`${s.id}-t`}>
+      <div class="sheet">
+        <i class="zone x draft" aria-hidden="true">{[1, 2, 3, 4, 5, 6].map((n) => <b>{n}</b>)}</i><i class="zone y draft" aria-hidden="true">{['A', 'B', 'C', 'D'].map((n) => <b>{n}</b>)}</i>
+        <header><h2 class="name" id={`${s.id}-t`}>{s.name}</h2><p>{s.about}</p></header>
+        <Bay kind={s.id} label={s.label} modes={s.modes.map((m) => [...m] as [string, string])} tags={[...s.tags]} />
+        <div class="views" data-reveal>
+          {views[s.id].map(([k, t, d]) => <figure><div><img src={`/drawings/${s.id}-${k}.svg`} alt={`${t} view of ${s.name}, drawn from the CAD model`} loading="lazy" /></div><figcaption class="draft">{t} view{d && <span>{d}</span>}</figcaption></figure>)}
+        </div>
+        <div class="foot">
+          <figure class="hold" data-reveal>
+            <figcaption>{bars[s.id].title}</figcaption>
+            {bars[s.id].rows.map(([n, v, c]) => <div class:list={['bar', c]}><span>{n}</span><b>{Number(v).toFixed(2)}{bars[s.id].unit}</b><i style={`--w:${(Number(v) / bars[s.id].max) * 100}%`}></i></div>)}
+            <p class="small soft">{bars[s.id].note}</p>
+          </figure>
+          <dl class="block">
+            {s.block.map(([k, v]) => <div><dt class="draft">{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+        </div>
+      </div>
+      <p class="more">{s.links.map(([t, h]) => <a class="link" href={h} {...(h.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{t}</a>)}</p>
+    </article>
+  ))}
+</section>
+
+<style>
+  .office { padding-block: clamp(130px, 13vw, 190px) var(--band); position: relative; }
+  .head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px clamp(32px, 5vw, 80px); align-items: end; }
+  h1 { font-size: clamp(38px, 5vw, 80px); }
+  article { margin-top: clamp(56px, 7vw, 104px); }
+  .sheet { position: relative; border: 1.5px solid #d9ebff; outline: 1px solid var(--print-line); outline-offset: 22px; background: rgb(6 50 106 / 0.45); }
+  .office .wrap:not(.head) { padding-inline: calc(var(--gutter) + 22px); }
+  .zone { position: absolute; display: flex; font-style: normal; font-size: 13px; color: var(--print-2); pointer-events: none; }
+  .zone b { flex: 1; font-weight: 500; text-align: center; }
+  .zone.x { top: -21px; left: 0; right: 0; line-height: 20px; } .zone.x b + b { border-left: 1px solid var(--print-line); }
+  .zone.y { left: -22px; top: 0; bottom: 0; width: 21px; flex-direction: column; } .zone.y b { display: grid; place-items: center; } .zone.y b + b { border-top: 1px solid var(--print-line); }
+  header { display: grid; grid-template-columns: auto minmax(0, 34em); justify-content: space-between; gap: 12px 48px; align-items: baseline; padding: clamp(20px, 2.4vw, 36px) clamp(18px, 2.4vw, 36px) 0; }
+  .name { font-size: clamp(30px, 3.4vw, 50px); font-stretch: 125%; letter-spacing: -0.035em; line-height: 1; }
+  .sheet :global(.bay) { margin-inline: clamp(18px, 2.4vw, 36px); }
+  .views { display: grid; grid-template-columns: 1126fr 1126fr 794fr; border-top: 1px solid var(--print-line); margin-top: 28px; }
+  .views figure { padding: 22px clamp(14px, 2vw, 30px) 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+  .views figure + figure { border-left: 1px solid var(--print-line); }
+  .views div { flex: 1; display: grid; place-items: center; }
+  .views img { width: 100%; max-height: 230px; object-fit: contain; }
+  figcaption { font-size: 15.5px; } .views span { float: right; color: var(--print-2); }
+  .views img { clip-path: inset(0 0 0 0); transition: clip-path 1.5s cubic-bezier(0.4, 0, 0.2, 1); } .views figure:nth-child(2) img { transition-delay: 0.25s; } .views figure:nth-child(3) img { transition-delay: 0.5s; } .wait.views img { clip-path: inset(0 100% 0 0); } .bar i { transform-origin: left; transition: scale 1s var(--ease) 0.15s; } .wait .bar i { scale: 0 1; }
+  .foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--print-line); }
+  .hold { padding: clamp(20px, 2.4vw, 36px); }
+  .hold figcaption { font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+  .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 16px; margin-bottom: 16px; }
+  .bar b { font-weight: 600; }
+  .bar i { grid-column: 1 / -1; height: 14px; width: var(--w); border: 1px solid #cfe6ff; background: repeating-linear-gradient(-45deg, rgb(207 230 255 / 0.75) 0 1px, transparent 1px 6px); }
+  .bar.ours i { background: var(--signal); border-color: var(--signal); }
+  .hold .small { margin-top: 20px; max-width: 36em; }
+  .block { display: grid; grid-template-columns: 1fr 1fr; border-left: 1px solid var(--print-line); }
+  .block > div { padding: 14px clamp(16px, 1.8vw, 26px); display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--print-line); }
+  .block > div:nth-child(odd) { border-right: 1px solid var(--print-line); } .block > div:nth-last-child(-n + 2) { border-bottom: 0; }
+  dt { font-size: 14.5px; color: var(--print-2); } dd { font-weight: 600; font-size: 18px; line-height: 1.35; }
+  .more { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 46px; font-weight: 500; }
+  @media (max-width: 860px) {
+    .head, header, .foot, .views { grid-template-columns: minmax(0, 1fr); }
+    .office .wrap:not(.head) { padding-inline: 12px; } .sheet { outline: 0; } .zone { display: none; } .more { padding-inline: 8px; margin-top: 24px; }
+    .views figure + figure { border-left: 0; border-top: 1px solid var(--print-line); } .block { border-left: 0; border-top: 1px solid var(--print-line); }
+    .views img { max-height: 180px; }
+  }
+</style>
+<script>
+  import '../scripts/reveal';
+</script>

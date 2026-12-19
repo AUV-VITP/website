@@ -1,0 +1,45 @@
+---
+title: Where to put the lamps on an underwater robot
+summary: In silty water, moving the lamps 8 cm further from the lens nearly doubled how often our camera got the colour right.
+topic: Vision
+author: AUV VIT Pune
+date: 2026-12-19
+minutes: 3
+image: /assets/lamp-1.webp
+alt: A simulated camera view through turbid water, with a green and a red target fading into grey
+order: 2
+---
+import Bars from '../../components/Bars.astro';
+import Clarity from '../../components/hands/Clarity.astro';
+
+If you've ever used full beam headlights in fog, you know they can make it harder to see. The droplets close to the car reflect the light straight back at you.
+
+The same thing happens underwater when there's silt around. It's called backscatter, and it means a brighter lamp doesn't always give you a better picture.
+
+This matters for isonavi-rov because one of its tasks is to find a balloon of a particular colour in a pool that won't be perfectly clear. We wanted to know how much difference the position of the lamps would make.
+
+## Simulating the camera
+
+We wrote a camera model that follows light from the lamps through the water to the target and back to the lens, with some absorbed and some scattered along the way. These images show a green and a red target about 1.9 metres from the camera.
+
+<Clarity />
+
+In the murky image you can still see that there are two objects, but the colour has gone. Red is the first to disappear because water absorbs it several times faster than blue.
+
+## Moving the lamps
+
+We then tried different lamp positions with the target 1.5 metres away in turbid water, and counted how often the camera identified the colour correctly.
+
+<Bars title="Colours identified correctly, turbid water, 1.5 m" unit="%" max={100} rows={[['Lamps 10 cm from the lens', 41], ['Lamps 18 cm from the lens', 78, 'ours']]} />
+
+When the lamps are close to the lens, they light up the water right in front of the camera. Moving them outwards means the beam and the camera's view only overlap further away, closer to the target.
+
+Going wider isn't always better. At 30 cm the camera did even better at 1.5 metres, but it was worse than the closer lamps once the target was two metres away. We settled on 18 cm either side of the lens.
+
+## Getting close enough
+
+In the murkiest water we tested, lamp position wasn't enough. At 1.25 metres the camera was no better than guessing with the lamps at 18 cm. At one metre it was right every time.
+
+So isonavi-rov now waits until it's within a metre before deciding on a colour. In every simulated run with that rule, it touched the right target.
+
+*All of these results are from simulation. We'll write another post once we've tested in a pool. The code is in [the isonavi-rov repository](https://github.com/AUV-VITP/isonavi-rov).*

@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import NextRoom from '../components/NextRoom.astro';
+import { costs, sponsors } from '../data/sponsors';
+const total = costs.reduce((s, c) => s + c[1], 0), big = Math.max(...costs.map((c) => c[1])), inr = (n: number) => `₹${n.toLocaleString('en-IN')}`, sorted = [...costs].sort((a, b) => b[1] - a[1]);
+const email = 'auv@vit.edu';
+const help = [['Money', 'Every amount helps. You can pay for a particular part if you like.'], ['Parts and services', 'Connectors, cable, acrylic tube, batteries, machining time, 3D printing.'], ['Somewhere to test', 'We need regular time in a pool, and later a tow tank.'], ['Advice', "If you work with marine equipment, we'd like to show you our design and hear what you'd change."]];
+---
+<Base title="Support us | AUV VIT Pune" description="What it costs to build isonavi-rov and how companies, labs and alumni can help AUV VIT Pune." tone="print">
+  <section class="sup print" data-tone="print" aria-labelledby="s-title">
+    <div class="wrap"><h1 id="s-title">Help us get it in the water</h1>
+      <p class="lead soft">isonavi-rov is designed and tested in simulation. Building it will cost about {inr(total)}. Here's where that goes.</p>
+      <dl data-reveal>{sorted.map(([n, v, t]) => <div style={`--w:${(v / big) * 100}%`}><dt>{n}<span class="soft">{t}</span></dt><dd class="num">{inr(v)}</dd><i aria-hidden="true"></i></div>)}</dl>
+      <p class="small soft src">From the estimate in <a class="link" href="https://github.com/AUV-VITP/isonavi-rov" target="_blank" rel="noopener">the isonavi-rov repository</a>.</p></div>
+  </section>
+  <section class="ways chart" data-tone="chart" aria-labelledby="w-title">
+    <div class="wrap"><h2 id="w-title">What you could help with</h2>
+      <ul>{help.map(([t, d]) => <li><h3>{t}</h3><p class="soft">{d}</p></li>)}</ul>
+      <div class="ask"><p class="lead">Tell us what you have in mind, and what you'd like in return. One of us will write back.</p><a class="btn btn-solid" href={`mailto:${email}?subject=Working%20with%20AUV%20VIT%20Pune`}>Write to us</a></div>
+      {sponsors.length > 0 && <div class="names"><h2>Supported by</h2><ul>{sponsors.map((s) => <li><a href={s.url} target="_blank" rel="noopener"><img src={s.logo} alt={s.name} height="64" loading="lazy" /></a></li>)}</ul></div>}</div>
+  </section>
+  <NextRoom tone="chart" />
+</Base>
+<style>
+  .sup { padding-block: clamp(130px, 13vw, 190px) var(--band); } h1 { font-size: clamp(40px, 6vw, 96px); max-width: 10em; } .lead { margin-top: 24px; }
+  dl { margin-top: clamp(44px, 5.4vw, 84px); } dl div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; padding: 16px 0 20px; border-top: 1px solid var(--print-line); align-items: baseline; } dt { font-weight: 600; font-size: 19px; } dt span { display: inline-block; margin-left: 16px; font-weight: 400; font-size: 16px; } dd { font-weight: 600; font-size: clamp(20px, 1.8vw, 26px); }
+  dl i { grid-column: 1 / -1; height: 12px; width: var(--w); background: var(--signal); transform-origin: left; transition: scale 1s var(--ease); } dl div:nth-child(even) i { transition-delay: 0.12s; } .wait i { scale: 0 1; } .src { margin-top: 26px; }
+  .ways { padding-top: var(--band); } .ways h2 { font-size: clamp(34px, 4.6vw, 72px); } .ways ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(32px, 5vw, 80px); margin-top: clamp(36px, 4.6vw, 70px); } .ways li { padding: 24px 0 32px; border-top: 1px solid var(--line-light); } .ways li p { margin-top: 8px; max-width: 32em; }
+  .ask { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 48px; margin-top: clamp(24px, 3vw, 44px); padding: clamp(24px, 3vw, 40px); background: var(--tint); } .ask .lead { margin: 0; max-width: 28em; } .names { margin-top: var(--band); }
+  @media (max-width: 720px) { dt span { display: block; margin: 2px 0 0; } .ways ul { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script>
+  import '../scripts/reveal';
+</script>

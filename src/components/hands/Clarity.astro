@@ -1,0 +1,19 @@
+---
+/* Drag from clear to murky water. The three pictures are the article's own simulated camera views. */
+const steps = [['/assets/lamp-0.webp', 'Clear', 'Both targets clearly visible in clear water'], ['/assets/lamp-1.webp', 'Turbid', 'Both targets faded in turbid water'], ['/assets/lamp-2.webp', 'Murky', 'Targets reduced to grey discs in murky water']];
+---
+<figure class="clarity" data-clarity>
+  <div class="views">{steps.map(([s, n, a], i) => <div class="v" style={`--i:${i}`}><img src={s} alt={a} loading="lazy" /><span>{n}</span></div>)}</div>
+  <label><span>Drag to make the water murkier</span><input type="range" min="0" max="2" step="0.01" value="0" aria-label="How murky the water is" /></label>
+</figure>
+<style>
+  .clarity { width: min(100vw - var(--gutter) * 2, 1000px); position: relative; left: 50%; transform: translateX(-50%); margin: 2.4em 0; }
+  .views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } img { width: 100%; } .v span { display: block; font-size: 15px; margin-top: 8px; color: var(--ink-2); } label { display: none; }
+  .on .views { position: relative; display: block; overflow: clip; background: #01141f; } .on .v { transition: none; } .on .v + .v { position: absolute; inset: 0; opacity: calc(var(--t) - var(--i) + 1); } .on .v span { display: none; }
+  .on label { display: grid; gap: 10px; margin-top: 16px; font-size: 16px; font-weight: 500; } input { width: 100%; }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-clarity]').forEach((f) => { const r = f.querySelector('input')!, names = ['clear', 'turbid', 'murky']; const set = () => { f.style.setProperty('--t', r.value); r.setAttribute('aria-valuetext', names[Math.round(+r.value)]); }; f.classList.add('on'); set(); r.addEventListener('input', set);
+    // shows what it does once, the first time it is seen
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { let mine = true; r.addEventListener('pointerdown', () => { mine = false; }); r.addEventListener('keydown', () => { mine = false; }); new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); const t0 = performance.now(); const run = (t: number) => { const k = Math.min(1, (t - t0) / 3200); if (!mine) return; r.value = String(1.15 * (1 - Math.cos(k * Math.PI)) / 2 + 0.85 * Math.sin(k * Math.PI)); set(); if (k < 1) requestAnimationFrame(run); }; requestAnimationFrame(run); }, { threshold: 0.6 }).observe(f); } });
+</script>

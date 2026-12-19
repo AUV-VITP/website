@@ -1,0 +1,55 @@
+---
+interface Tag { part: string; side: 'l' | 'r'; modes: string; title: string; text: string }
+interface Props { kind: 'auv' | 'rov'; label: string; modes: [string, string][]; tags: Tag[] }
+const { kind, label, modes, tags } = Astro.props;
+---
+<div class:list={['bay', kind]} data-bay={kind} data-mode="print">
+  <canvas tabindex="0" role="img" aria-label={label}></canvas>
+  <i class="scan" aria-hidden="true"></i>
+  <svg class="leads" aria-hidden="true"></svg>
+  <div class="modes" role="group" aria-label="View">
+    {modes.map(([k, t]) => <button type="button" data-mode-btn={k} aria-pressed={k === 'print' ? 'true' : 'false'}>{t}</button>)}
+  </div>
+  {['l', 'r'].map((s) => (
+    <ul class:list={['tags', s]}>
+      {tags.filter((t) => t.side === s).map((t) => (
+        <li data-part={t.part} data-side={s} data-modes={t.modes}><b>{t.title}</b><span>{t.text}</span></li>
+      ))}
+    </ul>
+  ))}
+</div>
+
+<style>
+  .bay { position: relative; }
+  canvas { width: 100%; height: clamp(440px, 70svh, 760px); touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity 0.9s; }
+  .is-live canvas { opacity: 1; }
+  .is-held canvas { cursor: grabbing; }
+  .scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--signal); box-shadow: 0 0 18px 2px rgb(255 138 31 / 0.7); opacity: 0; pointer-events: none; }
+  .leads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+  .leads :global(polyline) { fill: none; stroke: #cfe6ff; stroke-opacity: 0.7; stroke-width: 1; }
+  .leads :global(circle) { fill: var(--print); stroke: var(--signal); stroke-width: 2; }
+  .tags { position: absolute; top: 0; bottom: 96px; display: flex; flex-direction: column; justify-content: space-evenly; width: min(21%, 250px); pointer-events: none; }
+  .tags.l { left: 0; text-align: right; }
+  .tags.r { right: 0; }
+  @media (min-width: 1001px) { .has-leads .tags { display: contents; } .has-leads li { position: absolute; left: auto; right: 0; width: min(21%, 250px); text-align: left; pointer-events: none; transition: top 0.55s var(--ease), opacity 0.18s; } .has-leads :global(li.at-l) { right: auto; left: 0; text-align: right; } .leads :global(:is(polyline, circle)) { transition: opacity 0.18s; } }
+  li b { display: block; font-weight: 600; font-size: 16.5px; line-height: 1.3; letter-spacing: -0.01em; }
+  li span { display: block; font-size: 14.5px; line-height: 1.4; color: var(--print-2); margin-top: 2px; }
+  .modes { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; padding: 4px; border-radius: 99px; background: #0a2c58; border: 1px solid var(--print-line); }
+  .modes button { min-height: 44px; padding: 0 22px; border-radius: 99px; font-weight: 600; font-size: 15.5px; white-space: nowrap; transition: background-color 0.25s, color 0.25s; }
+  .modes button[aria-pressed='true'] { background: #f0f7ff; color: var(--print); }
+  .modes button:not([aria-pressed='true']):hover { color: var(--signal); }
+
+  @media (max-width: 560px) { .modes button { padding: 0 10px !important; font-size: 14px !important; } }
+  @media (max-width: 1000px) {
+    .leads { display: none; }
+    canvas { height: clamp(320px, 52svh, 520px); }
+    .modes { position: static; transform: none; width: max-content; margin: 4px auto 0; }
+    .tags { position: static; width: auto; text-align: left !important; justify-content: flex-start; gap: 14px; margin-top: 24px; }
+    .tags.r { margin-top: 14px; }
+    li:not([hidden]) { display: grid; grid-template-columns: minmax(0, 10.5em) minmax(0, 1fr); gap: 16px; border-top: 1px solid rgb(190 222 255 / 0.25); padding-top: 12px; }
+    li span { margin-top: 1px; }
+  }
+</style>
+<script>
+  import '../scripts/bay';
+</script>

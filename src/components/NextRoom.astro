@@ -1,0 +1,30 @@
+---
+/* The end of a room: the next door along, and the way back out. */
+import { doors, roomKey, rooms, route } from '../data/rooms';
+const here = roomKey(Astro.url.pathname), i = route.findIndex((r) => r.key === here), next = route[(i + 1) % route.length];
+const { tone = 'sonar' } = Astro.props as { tone?: 'sonar' | 'chart' | 'print' };
+const out = doors[here] ? `/#door-${here}` : '/';
+---
+<nav class={`onward ${tone}`} data-tone={tone} aria-label="Where to go next">
+  <div class="wrap">
+    <a class="next" href={`/${next.key}/`}>
+      <span class="pic" aria-hidden="true"><img src={`/rooms/${next.key}.webp`} width="1200" height="640" alt="" loading="lazy" /><img src={`/rooms/${next.key}-open.webp`} width="1200" height="640" alt="" loading="lazy" /></span>
+      <span class="txt"><small>Next room</small><b>{rooms[next.key]}</b><span>{next.line}</span></span>
+    </a>
+    <a class="back" href={out} data-exit><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3H4v14h7M8 10h9M13.5 6.5 17 10l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>Back to the lab</a>
+  </div>
+</nav>
+<style>
+  .onward { padding-block: clamp(40px, 6vw, 88px); }
+  .onward.print { background-color: var(--print); }
+  .next { position: relative; display: block; text-decoration: none; color: var(--foam); overflow: clip; background: #0b1a24; }
+  .pic { display: block; aspect-ratio: 1200 / 640; max-height: 66svh; width: 100%; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.7s var(--ease), scale 1.4s var(--ease); }
+  .pic img + img { opacity: 0; } .next:is(:hover, :focus-visible) .pic img + img { opacity: 1; } .next:is(:hover, :focus-visible) .pic img { scale: 1.05; }
+  .txt { position: absolute; inset: auto 0 0; display: grid; gap: 8px; padding: clamp(70px, 12vw, 170px) clamp(20px, 3.4vw, 52px) clamp(20px, 3vw, 44px); background: linear-gradient(transparent, rgb(3 20 32 / 0.82) 55%, rgb(3 20 32 / 0.94)); }
+  small { font-size: 15.5px; font-weight: 500; color: #ffb066; } b { font-size: clamp(34px, 5vw, 80px); font-weight: 600; font-stretch: 125%; letter-spacing: -0.035em; line-height: 1; } .txt > span { max-width: 36em; color: #dcebf3; }
+  .back { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 18px; font-weight: 600; text-decoration: none; } .back:hover { text-decoration: underline; text-underline-offset: 0.25em; text-decoration-color: var(--signal); }
+  .back svg { transition: translate 0.35s var(--ease); } .back:hover svg { translate: 4px 0; }
+  @media (max-width: 640px) { .next { display: flex; flex-direction: column; } .pic { position: relative; aspect-ratio: 4 / 3; overflow: clip; } .txt { position: static; padding: 18px 18px 22px; background: none; } .pic img { object-position: center; } }
+  @media (hover: none) { .pic img + img { opacity: 1; } }
+</style>
