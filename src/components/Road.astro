@@ -1,0 +1,72 @@
+---
+const steps = [
+  { t: 'Bench', s: 'Done', d: 'The autonomy software runs on its real flight computer, connected to a simulated river.' },
+  { t: 'Pool', s: 'Next', d: 'We build isonavi-rov, check it for leaks, then practise driving through gates in up to 1.8 m of water.' },
+  { t: 'Test tank', s: '', d: 'A tow tank to measure the drag we calculated, and a pressure test for the hull.' },
+  { t: 'Reservoir', s: '', d: "isonavi-1's first time in open water, with its sonar and Doppler log fitted." },
+  { t: 'River', s: '', d: 'A real current and real silt, with a diver survey to compare our measurements against.' },
+];
+---
+<section class="road chart" id="road" data-tone="chart" aria-labelledby="r-title">
+  <div class="wrap head">
+    <h2 id="r-title">What happens next</h2>
+    <div><p class="lead soft">So far we've only worked on computers and at a workbench. This is the order we plan to test in, starting with the pool.</p><p class="more"><a class="link" href="/log/">See the build log and plan</a></p></div>
+  </div>
+  <div class="cut">
+    <ol>
+      {steps.map((s, i) => <li style={`--i:${i}`} class:list={{ done: s.s === 'Done', next: s.s === 'Next' }}><h3>{s.t}{s.s && <span>{s.s}</span>}</h3><p>{s.d}</p></li>)}
+    </ol>
+    <svg viewBox="0 0 1500 560" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc3dc" /><stop offset=".3" stop-color="#1c7aa6" /><stop offset=".75" stop-color="#044466" /><stop offset="1" stop-color="#032538" /></linearGradient></defs>
+      <rect x="290" y="90" width="862" height="470" fill="url(#wat)" />
+      <rect x="1150" y="170" width="350" height="390" fill="url(#wat)" />
+      <path d="M322 90H596M622 90H1140M1180 170H1500" stroke="#fafcfb" stroke-width="3" vector-effect="non-scaling-stroke" />
+      <path d="M1356 120H1396V510H1356Z" fill="#0a4080" stroke="#cfe6ff" stroke-width="1.5" vector-effect="non-scaling-stroke" /><path d="M1250 104H1500V124H1250Z" fill="#0a4080" stroke="#cfe6ff" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+      <clipPath id="land"><path d="M0 560V62H322V176H596V90H622V268H890V90H908C950 96 955 320 1020 344C1070 360 1100 350 1140 350V64H1166L1196 352C1240 372 1262 440 1300 470C1350 505 1450 496 1500 470V560Z" /></clipPath>
+      <path fill="#0a4080" d="M0 560V62H322V176H596V90H622V268H890V90H908C950 96 955 320 1020 344C1070 360 1100 350 1140 350V64H1166L1196 352C1240 372 1262 440 1300 470C1350 505 1450 496 1500 470V560Z" />
+      <g clip-path="url(#land)" fill="none" stroke="#cfe6ff" stroke-opacity=".4" vector-effect="non-scaling-stroke">
+        {[28, 64, 108, 160, 220, 290, 370, 460].map((o) => <path vector-effect="non-scaling-stroke" d={`M0 ${62 + o}C160 ${56 + o} 300 ${80 + o} 420 ${150 + o}S660 ${240 + o} 800 ${262 + o}S980 ${352 + o} 1140 ${356 + o}S1300 ${470 + o} 1500 ${468 + o}`} />)}
+      </g>
+    </svg>
+    <div class="swim" aria-hidden="true">
+      <img class="r" src="/assets/side-rov.webp" alt="" loading="lazy" /><img class="v" src="/assets/side-auv.webp" alt="" loading="lazy" /><img class="w" src="/assets/side-auv.webp" alt="" loading="lazy" />
+    </div>
+    <div class="here"><span>We are here</span></div>
+  </div>
+</section>
+
+<style>
+  .road { padding-top: var(--band); background: linear-gradient(var(--paper), #e9f4f8); }
+  .head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px clamp(32px, 5vw, 80px); align-items: end; }
+  .more { margin-top: 14px; font-weight: 500; }
+  .cut { position: relative; margin-top: clamp(48px, 6vw, 88px); }
+  ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  li { padding: 0 clamp(14px, 1.6vw, 28px) 36px; border-left: 1px solid var(--line-light); }
+  li:first-child { padding-left: var(--gutter); border: 0; }
+  li h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: clamp(21px, 2vw, 30px); font-stretch: 120%; letter-spacing: -0.03em; }
+  li h3 span { font-size: 14.5px; font-stretch: 100%; letter-spacing: 0; font-weight: 600; color: var(--ink-2); }
+  li.next h3 span { color: var(--signal-ink); }
+  li p { margin-top: 10px; font-size: 15.5px; line-height: 1.5; color: var(--ink-2); }
+  svg { width: 100%; height: clamp(280px, 34vw, 560px); margin-bottom: -1px; }
+  .swim { position: absolute; inset: auto 0 0; height: clamp(280px, 34vw, 560px); pointer-events: none; }
+  .swim img { position: absolute; }
+  .swim .r { left: var(--gutter); width: 7.4%; bottom: 88.6%; }
+  .swim .v { left: 66.2%; width: 8%; top: 34%; opacity: 0.85; }
+  .swim .w { left: 82.5%; width: 7.4%; top: 58%; opacity: 0.8; }
+  .here { position: absolute; left: calc(var(--gutter) + 8.4%); bottom: calc(clamp(280px, 34vw, 560px) * 0.89); transform: translate(0, -70%); display: flex; align-items: flex-end; }
+  .here span { background: var(--signal); color: #1d0e00; font-weight: 600; font-size: 14.5px; padding: 6px 14px; border-radius: 99px 99px 99px 0; white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .head { grid-template-columns: minmax(0, 1fr); }
+    .cut svg, .here, .swim { display: none; }
+    ol { grid-template-columns: minmax(0, 1fr); color: var(--foam); }
+    li, li:first-child { padding: 28px var(--gutter) 30px; border: 0; }
+    li p { font-size: 16.5px; color: inherit; opacity: 0.92; max-width: 30em; }
+    li h3 { font-size: 26px; } li h3 span, li.next h3 span { color: inherit; }
+    li:nth-child(1) { background: var(--paper); color: var(--ink); border-top: 1px solid var(--line-light); }
+    li:nth-child(2) { background: #a5d5e6; color: var(--ink); }
+    li:nth-child(3) { background: #1a6896; }
+    li:nth-child(4) { background: #13609a; }
+    li:nth-child(5) { background: #0a4080; padding-bottom: 56px; }
+  }
+</style>

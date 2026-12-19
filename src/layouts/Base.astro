@@ -1,0 +1,47 @@
+---
+import '@fontsource-variable/mona-sans/wdth.css';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { doors, roomKey, roomName } from '../data/rooms';
+
+interface Props { title?: string; description?: string; tone?: 'sonar' | 'chart' | 'print' }
+const {
+  title = 'AUV VIT Pune',
+  description = 'AUV VIT Pune is a student team that designs, builds and programs underwater vehicles for search and inspection.',
+  tone = 'sonar',
+} = Astro.props;
+const room = roomName(Astro.url.pathname), key = roomKey(Astro.url.pathname), door = doors[key];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#04223c" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+    <link rel="icon" href="/assets/favicon-32.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <slot name="head" />
+    <script is:inline>
+      // how the visitor got here: through the lab doors, or by walking into a room on the homepage (see scripts/site.ts)
+      try { const a = JSON.parse(sessionStorage.getItem('arrive') || 'null'); sessionStorage.removeItem('arrive'); if (a && Date.now() - a.t < 12000 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.dataset.arrive = a.kind; if (a.kind === 'room') history.replaceState({ ...history.state, door: true }, ''); if (a.kind === 'exit') { document.documentElement.dataset.room = a.room; document.documentElement.style.setProperty('--veil', a.veil); } } } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Nav tone={tone} />
+    <main id="main"><slot /></main>
+    <Footer />
+    {key && key !== 'tour' && <nav aria-label="Way out"><a class="exit" href={door ? `/#door-${key}` : '/'} data-exit><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3H4v14h7M8 10h9M13.5 6.5 17 10l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>Exit to the lab</a></nav>}
+    <div class={`gate gate-${tone}`} aria-hidden="true"><i></i><i></i><b>{room}</b></div>
+    <script>
+      import '../scripts/site';
+      import '../scripts/sound';
+    </script>
+  </body>
+</html>

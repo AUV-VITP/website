@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import NextRoom from '../components/NextRoom.astro';
+import { events, log, plan } from '../data/log';
+const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Date(d).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
+const months = [...new Set(log.map((e) => e.date.slice(0, 7)))];
+---
+<Base title="Build log | AUV VIT Pune" description="What AUV VIT Pune has worked on and when, what we plan to build next, and the dates of student competitions for underwater vehicles." tone="chart">
+  <section class="log chart" data-tone="chart" aria-labelledby="l-title">
+    <div class="wrap head"><h1 id="l-title">Build log</h1><p class="lead soft">What we've worked on and when, taken from the history of our code and CAD.</p></div>
+    <div class="wrap lines" data-dive>
+      <div class="tether" aria-hidden="true"><i></i><img src="/assets/side-rov.webp" alt="" /></div>
+      {months.map((m) => (
+        <section aria-label={fmt(`${m}-01`, { month: 'long', year: 'numeric' })}>
+          <h2>{fmt(`${m}-01`, { month: 'long' })} <span>{m.slice(0, 4)}</span></h2>
+          <ol>{log.filter((e) => e.date.startsWith(m)).map((e) => (
+            <li data-reveal><time datetime={e.date}>{fmt(e.date, { day: 'numeric', month: 'short' })}</time><div><h3>{e.title}</h3><p>{e.text}</p><p class="small soft">{e.what}</p></div>{e.image && <img class:list={['shot', e.image.includes('sonar') && 'dark']} src={e.image} alt={e.alt} loading="lazy" />}</li>
+          ))}</ol>
+        </section>
+      ))}
+      <p class="start">Everything is in <a class="link" href="https://github.com/AUV-VITP" target="_blank" rel="noopener">our repositories on GitHub</a>.</p>
+    </div>
+  </section>
+
+  <section class="plan print" data-tone="print" aria-labelledby="p-title">
+    <div class="wrap"><div class="head two"><h2 id="p-title">Building the ROV</h2><p class="lead soft">The plan is 75 days from the first cut to the last pool session. Mechanical and electrical work run side by side.</p></div>
+      <ol data-reveal>{plan.map(([d, t, x]) => { const [a, b] = d.split(' to ').map(Number); return <li style={`--a:${((a - 1) / 75) * 100}%;--w:${((b - a + 1) / 75) * 100}%`}><i aria-hidden="true"></i><div><p class="draft">Days {d}</p><h3>{t}</h3><p class="soft">{x}</p></div></li>; })}</ol></div>
+  </section>
+
+  <section class="events chart" id="competitions" data-tone="chart" aria-labelledby="c-title">
+    <div class="wrap"><div class="head two"><h2 id="c-title">Competitions for student teams</h2><p class="lead soft">These are the main ones for vehicles like ours. When we enter one, we'll say so here.</p></div>
+      <ul>{events.map((e) => <li data-start={e.start} data-end={e.end}><div><h3><a class="link" href={e.link} target="_blank" rel="noopener">{e.name}</a></h3><p class="soft">{e.place}</p></div><p>{e.text}</p><div class="when"><b>{e.when}</b><span data-left></span>{e.status && <em>{e.status}</em>}</div></li>)}</ul></div>
+  </section>
+  <NextRoom tone="chart" />
+</Base>
+<style>
+  .log { padding-top: clamp(130px, 13vw, 190px); padding-bottom: var(--band); overflow-x: clip; background: linear-gradient(#eef7fa, #cfe6ef 78%, #bcdbe7); }
+  h1 { font-size: clamp(44px, 7.1vw, 116px); } .log .lead { margin-top: 22px; }
+  .lines { position: relative; margin-top: clamp(48px, 7vw, 104px); padding-left: calc(var(--gutter) + clamp(56px, 9vw, 150px)); }
+  .tether { position: absolute; left: calc(var(--gutter) + clamp(12px, 3vw, 46px)); top: 0; bottom: 0; width: 2px; background: rgb(6 38 63 / 0.2); } .tether i { position: absolute; inset: 0; background: var(--signal); transform-origin: top; scale: 1 var(--p, 0); } .tether img { position: absolute; top: calc(var(--p, 0) * 100%); left: 50%; width: clamp(52px, 7vw, 108px); max-width: none; translate: -50% -50%; filter: drop-shadow(0 10px 10px rgb(6 38 63 / 0.28)); }
+  .lines > section + section { margin-top: clamp(56px, 7vw, 100px); } .log h2 { font-size: clamp(28px, 3.2vw, 48px); } .log h2 span { color: #34566b; font-weight: 500; }
+  .log li { display: grid; grid-template-columns: 5.4em minmax(0, 1fr) minmax(0, 260px); gap: 8px 28px; align-items: start; padding: 26px 0; border-top: 1px solid rgb(6 38 63 / 0.2); transition: opacity 0.6s, translate 0.7s var(--ease); } .log li.wait { opacity: 0; translate: 24px 0; } .log ol { margin-top: 22px; }
+  time { font-weight: 600; } .log li p { margin-top: 8px; max-width: 38em; } .log .small { font-weight: 500; color: #2f5064; } .shot { width: 100%; max-height: 150px; object-fit: contain; } .shot.dark { object-fit: cover; background: #01141f; }
+  .start { margin-top: 40px; font-weight: 500; }
+  .two { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px clamp(32px, 5vw, 80px); align-items: end; } .two h2 { font-size: clamp(34px, 4.6vw, 72px); }
+  .plan { padding-block: var(--band); } .plan ol { margin-top: clamp(40px, 5vw, 76px); border-left: 1px solid var(--print-line); background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), var(--print-line) calc(20% - 1px) 20%); }
+  .plan li { padding: 14px 0 18px; } .plan li i { display: block; height: 22px; margin-left: var(--a); width: var(--w); background: var(--signal); transform-origin: left; transition: scale 0.9s var(--ease); } .plan li:nth-child(2) i { transition-delay: 0.2s; } .plan li:nth-child(3) i { transition-delay: 0.4s; } .plan li:nth-child(4) i { transition-delay: 0.6s; } .plan li:nth-child(5) i { transition-delay: 0.8s; } .wait li i { scale: 0 1; }
+  .plan li div { margin-left: min(var(--a), calc(100% - 17em)); padding-top: 10px; max-width: 24em; background: var(--print); } .plan h3 { margin: 2px 0 4px; } .plan .draft { font-size: 16px; }
+  .events { padding-top: var(--band); padding-bottom: clamp(30px, 4vw, 60px); } .events ul { margin-top: clamp(36px, 4.6vw, 70px); } .events li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); gap: 12px clamp(24px, 4vw, 64px); padding: 28px 0; border-top: 1px solid var(--line-light); } .when b { display: block; font-weight: 600; } .when span { color: var(--signal-ink); font-weight: 600; } em { display: block; font-style: normal; font-weight: 600; }
+  @media (max-width: 860px) { .log li { grid-template-columns: minmax(0, 1fr); } .shot { max-width: 260px; margin-top: 8px; } .two, .events li { grid-template-columns: minmax(0, 1fr); } .events li { gap: 8px; } .lines { padding-left: calc(var(--gutter) + 52px); } .tether { left: calc(var(--gutter) + 12px); } .tether img { width: 56px; } .plan li div { margin-left: 0; } }
+</style>
+<script>
+  import '../scripts/reveal';
+  const d = document.querySelector<HTMLElement>('[data-dive]')!; const go = () => { const r = d.getBoundingClientRect(); d.style.setProperty('--p', Math.min(1, Math.max(0, (innerHeight * 0.55 - r.top) / r.height)).toFixed(4)); }; addEventListener('scroll', go, { passive: true }); addEventListener('resize', go); go();
+  // how long until each competition, worked out when the page is opened
+  document.querySelectorAll<HTMLElement>('[data-start]').forEach((li) => { const now = Date.now(), a = Date.parse(li.dataset.start!), b = Date.parse(li.dataset.end!) + 864e5, n = Math.ceil((a - now) / 864e5); li.querySelector('[data-left]')!.textContent = now > b ? 'Finished' : now >= a ? 'On now' : n === 1 ? 'Tomorrow' : `In ${n} days`; });
+</script>

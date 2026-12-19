@@ -1,0 +1,25 @@
+<footer class="sonar" data-tone="sonar">
+  <div class="wrap">
+    <img src="/assets/emblem-light.webp" alt="" width="72" height="72" loading="lazy" />
+    <p class="soft">AUV VIT Pune <br />Vishwakarma Institute of Technology, Pune</p>
+    <nav aria-label="Footer">
+      <a class="link" href="/tour/">Quick tour</a>
+      <a class="link" href="/projects/">Projects</a>
+      <a class="link" href="/team/">Team</a>
+      <a class="link" href="/deep-dive/">The Deep Dive</a>
+      <a class="link" href="/simulation/">Simulation</a>
+      <a class="link" href="/log/">Build log</a>
+      <a class="link" href="/sponsors/">Support us</a>
+      <a class="link" href="https://github.com/AUV-VITP" target="_blank" rel="noopener">GitHub</a>
+      <a class="link" href="mailto:auv@vit.edu">Email</a>
+    </nav>
+    <p class="small soft end">The lab and the white vehicle on this site are illustrations. The vehicles we're actually building are isonavi-1 and isonavi-rov.</p>
+  </div>
+</footer>
+<style>
+  .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 24px 28px; align-items: center; padding-block: 40px 44px; border-top: 1px solid var(--line-dark); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 26px; font-weight: 500; }
+  nav a { padding-block: 10px; }
+  .end { grid-column: 1 / -1; }
+  @media (max-width: 760px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+</style>

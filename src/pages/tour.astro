@@ -1,0 +1,106 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { team } from '../data/team';
+const posts = (await getCollection('deepDive', (p) => import.meta.env.DEV || !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date || a.data.order - b.data.order).slice(0, 3);
+const groups = [['Mechanical', 'frame, hull and sealing'], ['Electrical and embedded', 'batteries, wiring and the computer on board'], ['Perception', 'sonar and cameras'], ['Navigation and control', 'knowing where it is, and steering'], ['Testing', 'simulation, then the pool']];
+const road = [['Bench', 'Done'], ['Pool', 'Next'], ['Test tank', ''], ['Reservoir', ''], ['River', '']];
+const names = ['Start', 'Who we are', 'isonavi-1', 'isonavi-rov', 'How we work', 'Progress', 'Team', 'Blog', 'Join'];
+const email = 'auv@vit.edu';
+---
+<Base title="Quick tour | AUV VIT Pune" description="Everything about AUV VIT Pune in about a minute: who we are, the two vehicles we're working on, and how to join.">
+  <section class="tour sonar" data-tour data-tone="sonar" style={`--stops:${names.length}`} aria-label="Quick tour">
+    <script is:inline>
+      /* lay out for the 3D version before the first paint, so the plain one never flashes up */
+      (() => { try { if (document.createElement('canvas').getContext('webgl2')) document.currentScript.closest('[data-tour]').classList.add('is-live'); } catch {} })();
+    </script>
+    <div class="pin">
+      <canvas class="view" role="img" aria-label="Looking down at the seabed. An underwater vehicle sweeps from side to side over the sand, past the lab, a bridge pier, a practice gate, a pipeline and a sunken boat."></canvas>
+      <div class="shade" aria-hidden="true"></div>
+
+      <article data-stop><h1>A quick tour</h1>
+        <p class="lead">This is the whole site in about a minute. Scroll down and follow the vehicle across the seabed.</p>
+        <p class="hint">You can also use the left and right arrow keys, or pick a stop below.</p></article>
+
+      <article data-stop><h2>Who we are</h2>
+        <p class="lead">We're a student team at VIT Pune. We design, build and program underwater vehicles that can search and inspect places where it isn't safe to send a diver.</p>
+        <p><a class="link" href="/#passage">Walk around the lab</a></p></article>
+
+      <article data-stop><h2>isonavi-1</h2>
+        <p class="lead">Our autonomous vehicle, designed to search flooded rivers and check bridge foundations. It uses sonar because the water is usually too muddy for a camera.</p>
+        <dl><div><dt>Weight</dt><dd>28 kg</dd></div><div><dt>Thrusters</dt><dd>8</dd></div><div><dt>Design depth</dt><dd>50 m</dd></div></dl>
+        <p><a class="link" href="/projects/">See the drawings and 3D model</a></p></article>
+
+      <article data-stop><h2>isonavi-rov</h2>
+        <p class="lead">A tethered vehicle with a camera and a gripper. It's the first one we'll build, and it will practise by driving through gates in a pool.</p>
+        <dl><div><dt>Weight</dt><dd>Under 20 kg</dd></div><div><dt>Thrusters</dt><dd>6</dd></div><div><dt>Tether</dt><dd>50 m</dd></div></dl>
+        <p><a class="link" href="/projects/">See the drawings and 3D model</a></p></article>
+
+      <article data-stop><h2>How we split the work</h2>
+        <ul class="groups">{groups.map(([t, d]) => <li><b>{t}</b><span>{d}</span></li>)}</ul>
+        <p><a class="link" href="/#workshop">Watch a vehicle being put together</a></p></article>
+
+      <article data-stop><h2>How far we've got</h2>
+        <p class="lead">Both vehicles have been tested in simulation. In one run isonavi-1 travelled 573 metres and still knew its position to about 30 centimetres.</p>
+        <ol class="road">{road.map(([t, s]) => <li class:list={[s.toLowerCase()]}>{t}{s && <span>{s}</span>}</li>)}</ol>
+        <p><a class="link" href="/simulation/">See the simulation results</a></p></article>
+
+      <article data-stop><h2>The team</h2>
+        <ul class="names">{team.map((m) => <li>{m.name}</li>)}</ul>
+        <p><a class="link" href="/team/">See who does what</a></p></article>
+
+      <article data-stop><h2>The Deep Dive</h2>
+        <p class="lead">Our blog, where we write up what we've tried and what we measured.</p>
+        <ul class="posts">{posts.map((p) => <li><a class="link" href={`/deep-dive/${p.id}/`}>{p.data.title}</a></li>)}</ul></article>
+
+      <article data-stop class="last"><h2>Come and join us</h2>
+        <p class="lead">There's work here for people from any branch. Tell us what you've worked on, or what you'd like to learn.</p>
+        <p class="cta"><a class="btn btn-solid" href={`mailto:${email}?subject=Joining%20the%20team`}>Ask to join</a><a class="btn btn-line" href="/">See the full site</a></p></article>
+
+      <nav class="track" aria-label="Stops on the tour">
+        <i class="rail" aria-hidden="true"><i></i></i>
+        <ol>{names.map((n, i) => <li><button type="button" data-jump={i}><span>{n}</span></button></li>)}</ol>
+      </nav>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* without 3D the stops simply follow one another down the page */
+  .pin { display: grid; gap: 72px; padding: 140px var(--gutter) 100px; max-width: 860px; margin-inline: auto; }
+  canvas.view, .shade, .track, .tour:not(.is-live) .hint { display: none; }
+  h1, h2 { font-size: clamp(34px, min(4.1vw, 7.6vh), 66px); }
+  .lead { margin-top: 20px; max-width: 27em; color: #e6f4fb; } article > p:not(.lead) { margin-top: 20px; font-weight: 500; }
+  .hint { color: #d3e6f0; }
+  dl { display: flex; gap: 14px 34px; flex-wrap: wrap; margin-top: 24px; } dt { font-size: 15px; color: #d3e6f0; } dd { font-size: clamp(22px, 1.9vw, 28px); font-weight: 600; font-stretch: 115%; line-height: 1.2; }
+  .groups { margin-top: 24px; display: grid; gap: 9px; } .groups li { display: grid; grid-template-columns: minmax(0, 12em) minmax(0, 1fr); gap: 4px 18px; line-height: 1.4; } .groups span { color: #d3e6f0; }
+  .road { display: flex; flex-wrap: wrap; gap: 10px 0; margin-top: 26px; font-weight: 600; } .road li { padding: 12px 26px 0 0; border-top: 2px solid rgb(190 225 238 / 0.45); position: relative; } .road li::before { content: ''; position: absolute; top: -6px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: #0b4a60; border: 2px solid #b3cfe2; }
+  .road span { display: block; font-size: 15px; font-weight: 500; color: #d3e6f0; } .road .done { border-color: var(--signal); } .road .done::before { background: var(--signal); border-color: var(--signal); } .road .next::before { border-color: var(--signal); } .road .next span { color: #ffb066; }
+  .names { display: grid; grid-template-columns: repeat(2, max-content); gap: 8px 44px; margin-top: 24px; font-size: clamp(19px, 1.6vw, 24px); font-weight: 600; font-stretch: 112%; }
+  .posts { margin-top: 22px; display: grid; gap: 6px; font-weight: 600; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.35; } .posts a { display: inline-block; padding-block: 5px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .is-live { height: calc((var(--stops) - 1) * 74svh + 100svh); }
+  .is-live .pin { position: sticky; top: 0; height: 100svh; min-height: 380px; max-width: none; margin: 0; padding: 0; overflow: clip; display: block; touch-action: pan-y; background: linear-gradient(#0f5a76, #063247 75%); }
+  .is-live canvas.view { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; } .is-drawn canvas.view { opacity: 1; } @keyframes show { from { opacity: 0; } }
+  .is-live:not(.is-drawn) :is(article, .track, .shade) { visibility: hidden; }
+  .is-live .shade { display: block; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(2 20 34 / 0.8), transparent 20%), linear-gradient(180deg, rgb(2 20 34 / 0.55), transparent 16%); }
+  .is-live article { position: absolute; left: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); top: clamp(70px, 13svh, 140px); width: min(620px, 43vw); will-change: transform; } .is-live article::before { content: ''; position: absolute; z-index: -1; inset: -55% -45% -62% -60%; background: radial-gradient(closest-side, rgb(2 30 46 / 0.84), rgb(2 30 46 / 0.74) 45%, rgb(2 30 46 / 0.3) 74%, transparent); }
+  .is-live article:nth-of-type(even) { left: auto; right: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); width: min(560px, 40vw); }
+  .is-live .track { display: block; position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(12px, 2.6svh, 26px); max-width: calc(var(--max) - 2 * var(--gutter)); margin-inline: auto; }
+  .track ol { display: grid; grid-template-columns: repeat(var(--stops), minmax(0, 1fr)); }
+  .track button { width: 100%; min-height: 48px; padding-top: 16px; position: relative; font-size: 15px; font-weight: 500; color: #c4dce8; transition: color 0.2s; }
+  .track button::before { content: ''; position: absolute; top: 5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #0c3a50; border: 2px solid #a9cbdb; transition: background-color 0.2s, border-color 0.2s; }
+  .track button:hover { color: #fff; } .track :global(button.past)::before { background: var(--signal); border-color: var(--signal); } .track button[aria-current] { color: #fff; font-weight: 600; }
+  .rail { position: absolute; top: 9px; height: 2px; left: calc(50% / var(--stops)); right: calc(50% / var(--stops)); background: rgb(180 215 230 / 0.35); } .rail i { position: absolute; inset: 0; background: var(--signal); transform-origin: left; transform: scaleX(0); }
+  @media (max-aspect-ratio: 95/100) {
+    .is-live .shade { background: linear-gradient(180deg, rgb(2 28 44 / 0.8) 30%, transparent 62%), linear-gradient(0deg, rgb(2 20 34 / 0.75), transparent 18%); }
+    .is-live article, .is-live article:nth-of-type(even) { left: 20px; right: auto; width: calc(100vw - 40px); top: 84px; } .is-live h1, .is-live h2 { font-size: clamp(32px, 9.4vw, 62px); }
+    .lead { margin-top: 14px; font-size: clamp(16.5px, 2.3vw, 22px); } article > p:not(.lead) { margin-top: 14px; } dl, .groups, .names, .road, .posts { margin-top: 16px; } .groups li { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 15.5px; } .names { gap: 6px 28px; font-size: 18px; } .road li { padding-right: 16px; font-size: 15px; } .road span { font-size: 14px; }
+  }
+  @media (max-width: 860px) { .track button span { position: absolute; left: 50%; bottom: 6px; translate: -50% 0; white-space: nowrap; opacity: 0; } .track button[aria-current] span { opacity: 1; } .track li:first-child span { left: 0; translate: 0 0; } .track li:last-child span { left: auto; right: 0; translate: 0 0; } }
+  @media (max-height: 520px) and (min-aspect-ratio: 95/100) { .is-live article, .is-live article:nth-of-type(even) { width: 48vw; top: 62px; } .is-live .lead, .is-live article { font-size: 15px; } .lead, dl, .groups, .names, .road, .posts, .is-live article > p:not(.lead) { margin-top: 9px; } .groups { gap: 2px; } dd { font-size: 18px; } dt { font-size: 14px; } }
+</style>
+<script>
+  import '../scripts/lab/tour';
+</script>

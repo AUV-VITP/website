@@ -1,0 +1,144 @@
+---
+const phases = ['Deploy', 'Lock on', 'Search', 'Inspect', 'Return'];
+const results = [
+  ['573 m', 'travelled without a pilot in just under fifteen minutes'],
+  ['95%', 'of the search area covered'],
+  ['32 cm', 'average position error across five runs, with no GPS'],
+  ['5 of 5', 'missions finished, each with fresh sensor noise'],
+];
+---
+<section class="mission sonar" id="mission" data-mission data-tone="sonar" aria-labelledby="m-title">
+  <div class="arrive"><div class="hold">
+  <picture class="wall"><source media="(max-aspect-ratio: 95/100)" srcset="/rooms/wallm.webp" /><img src="/rooms/wall.webp" width="2400" height="1350" alt="The control room: a wall of displays above a white console, with a window over the seabed at the side." fetchpriority="high" /></picture>
+  <div class="wrap title">
+    <h1 id="m-title">A mission from our simulator</h1>
+    <p class="lead">This is a replay of isonavi-1 searching a flooded riverbed for about fifteen minutes. Each dot is a sonar return, shown at the moment it was recorded.</p>
+  </div>
+
+  <div class="stage">
+    <canvas class="world" aria-label="3D replay of the mission: a riverbed being mapped by sonar as the vehicle flies over it" role="img"></canvas>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="pin" data-pin="-8" data-from="655.45"><b>Pier 2</b> 3.0 m hole measured, 3.4 m actual</div>
+    <div class="pin" data-pin="8" data-from="744.95"><b>Pier 3</b> 1.8 m hole measured, 2.1 m actual</div>
+
+    <div class="wrap over">
+      <div class="now" aria-live="off">
+        <p class="phase-name">Deploy</p>
+        <p class="story">Drops from the surface to working depth.</p>
+      </div>
+      <aside class="panel" aria-label="Instruments">
+        <figure>
+          <canvas class="fan" role="img" aria-label="Forward-looking sonar image at this moment of the mission"></canvas>
+          <figcaption>What the sonar sees, 45 m ahead</figcaption>
+        </figure>
+        <dl class="num">
+          <div><dt>Depth</dt><dd><span data-v="depth">3.0</span> m</dd></div>
+          <div><dt>Above riverbed</dt><dd><span data-v="alt">10.5</span> m</dd></div>
+          <div><dt>Current</dt><dd><span data-v="cur">0.0</span> m/s</dd></div>
+          <div><dt>Position error</dt><dd><span data-v="err">0</span> cm</dd></div>
+        </dl>
+        <div class="thr" aria-hidden="true"><span>Thrusters</span><div>{Array.from({ length: 8 }, () => <i></i>)}</div></div>
+      </aside>
+    </div>
+
+    <div class="wrap dock">
+      <button class="play" type="button" aria-label="Play">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="a" d="M6 3.5v13l11-6.5z" fill="currentColor" /><path class="b" d="M5 3.5h3.5v13H5zM11.5 3.5H15v13h-3.5z" fill="currentColor" /></svg>
+      </button>
+      <div class="track">
+        <div class="scrub" role="slider" tabindex="0" aria-label="Mission time" aria-valuemin="0" aria-valuemax="893" aria-valuenow="0">
+          <svg class="profile" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+            <defs><clipPath id="flown"><rect x="0" y="-5" width="0" height="110" /></clipPath></defs>
+            <path class="bed" /><path class="path dim" /><path class="path" clip-path="url(#flown)" />
+          </svg>
+          <span class="head-line"><b class="num" data-v="time">0:00</b></span>
+        </div>
+        <div class="phases">{phases.map((p) => <button type="button" data-phase>{p}</button>)}</div>
+      </div>
+    </div>
+  </div>
+
+  </div></div>
+
+  <div class="wrap" data-reveal>
+    <dl class="results">
+      {results.map(([a, b]) => <div><dt data-count>{a}</dt><dd class="soft">{b}</dd></div>)}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .mission { padding-bottom: var(--band); background: #021c2b; }
+  .arrive { position: relative; } .hold { position: relative; overflow: clip; background: #0d1a24; }
+  .wall, .wall img { display: block; width: 100%; } .wall img { height: 100svh; min-height: 420px; object-fit: cover; }
+  .title { position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 100svh; min-height: 420px; pointer-events: none; text-align: center; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding-top: clamp(84px, 13svh, 130px); padding-bottom: clamp(40px, 8svh, 90px); background: linear-gradient(rgb(4 18 30 / 0.78), transparent 34%, transparent 56%, rgb(4 18 30 / 0.86)); }
+  .title h1 { font-size: clamp(32px, min(4.4vw, 8.4svh), 72px); } .title .lead { max-width: 37em; }
+  .stage { position: relative; background: #021c2b; overflow: clip; height: clamp(600px, 100svh, 1100px); }
+  @media (min-width: 901px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+    .arrive { height: 265svh; } .hold { position: sticky; top: 0; height: 100svh; } .wall { position: absolute; inset: 0; will-change: transform; }
+    .stage { position: absolute; inset: 0; height: 100svh; will-change: transform; } .stage > :not(.world) { opacity: var(--near, 1); } .is-far .stage { pointer-events: none; } .mission:not(.is-live) .is-far .stage { opacity: 0; } .stage { transition: opacity 0.6s; } .stage .pin:not(.on) { opacity: 0; }
+  }
+  .world { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity 1s; }
+  .world:active { cursor: grabbing; }
+  .is-live .world { opacity: 1; }
+  .veil { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 46% at 100% 18%, rgb(1 22 34 / 0.96) 45%, transparent), radial-gradient(38% 32% at 0% 8%, rgb(1 22 34 / 0.94) 40%, transparent), linear-gradient(0deg, rgb(1 24 37 / 1) 4%, rgb(1 24 37 / 0.82) 20%, transparent 34%); }
+  .over { position: absolute; inset: 0; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-start; padding-top: clamp(24px, 4vw, 48px); }
+  .now { max-width: 21rem; }
+  .phase-name { font-size: clamp(26px, 2.5vw, 38px); font-weight: 600; font-stretch: 125%; letter-spacing: -0.03em; line-height: 1.1; }
+  .story { margin-top: 10px; color: var(--foam-2); }
+  .panel { width: 272px; }
+  .fan { width: 100%; height: auto; }
+  figcaption { font-size: 14.5px; color: var(--foam-2); margin-top: 10px; }
+  .panel dl { margin-top: 18px; border-top: 1px solid var(--line-dark); }
+  .panel dl div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line-dark); font-size: 15.5px; }
+  .panel dt { color: var(--foam-2); }
+  .panel dd { font-weight: 600; font-feature-settings: 'zero' 0; }
+  .thr { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; font-size: 15.5px; color: var(--foam-2); }
+  .thr div { display: flex; gap: 5px; height: 36px; background: linear-gradient(var(--line-dark), var(--line-dark)) center / 100% 1px no-repeat; }
+  .thr i { width: 9px; height: 100%; position: relative; }
+  .thr i::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 50%; background: var(--signal); transform-origin: top; transform: scaleY(calc(var(--q, 0) * -1)); transition: transform 0.12s linear; }
+
+  .pin { position: absolute; left: 0; top: 0; margin: -44px 0 0 12px; font-size: 14.5px; line-height: 1.3; width: 12.5em; padding: 8px 12px; background: rgb(1 20 31 / 0.82); border-left: 2px solid var(--signal); opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+  .pin b { display: block; }
+  .pin.on { opacity: 1; }
+
+  .dock { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: start; padding-bottom: 12px; }
+  .play { width: 56px; height: 56px; border-radius: 99px; background: var(--signal); color: #1d0e00; display: grid; place-items: center; margin-top: 18px; transition: background-color 0.2s; }
+  .play:hover { background: #ffa44f; }
+  .play .b, .play.on .a { display: none; } .play.on .b { display: block; }
+  .scrub { position: relative; height: 92px; cursor: ew-resize; touch-action: none; }
+  .profile { width: 100%; height: 100%; overflow: visible; }
+  .bed { fill: rgb(42 120 160 / 0.3); }
+  .path { fill: none; stroke: var(--signal); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .path.dim { stroke: var(--foam-2); stroke-opacity: 0.5; stroke-width: 1; }
+  .head-line { position: absolute; top: -8px; bottom: 0; width: 1px; background: var(--foam); }
+  .head-line b { position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); font-size: 14.5px; font-weight: 600; padding-bottom: 4px; }
+  .phases { position: relative; height: 44px; border-top: 1px solid var(--line-dark); }
+  .phases button { position: absolute; left: var(--x, 0); min-height: 44px; padding: 0 10px; font-size: 14.5px; color: var(--foam-2); border-left: 1px solid var(--line-dark); }
+  .phases button:hover, .phases button[data-on] { color: var(--foam); }
+  .phases button[data-on] { font-weight: 600; box-shadow: 0 -2px 0 var(--signal); }
+  /* the first two phases last 20 s of 893, too short to label on the line */
+  .phases button:nth-child(-n+2) { display: none; }
+
+  .results { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(20px, 3vw, 48px); margin-top: clamp(56px, 7vw, 104px); }
+  .results dt { font-size: clamp(38px, 4.6vw, 72px); font-weight: 600; font-stretch: 125%; letter-spacing: -0.045em; line-height: 1; }
+  .results dd { margin-top: 12px; max-width: 15em; line-height: 1.45; }
+
+  @media (max-width: 900px) {
+    .stage { height: auto; display: flex; flex-direction: column; }
+    .world { position: relative; inset: auto; height: 56svh; flex: none; }
+    .veil { display: none; }
+    .over { position: static; flex-direction: column; gap: 24px; order: 3; padding-top: 20px; padding-bottom: 8px; }
+    .now { max-width: none; min-height: 7.2em; }
+    .dock { position: static; order: 2; gap: 14px; padding-top: 18px; }
+    .play { width: 48px; height: 48px; margin-top: 22px; }
+    .phases button { padding: 0 6px; font-size: 14px; }
+    .panel { width: 100%; }
+    .results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+<script>
+  import '../scripts/mission';
+  import '../scripts/approach';
+  import '../scripts/reveal';
+</script>
